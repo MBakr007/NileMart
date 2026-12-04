@@ -1,32 +1,43 @@
 package org.route.nilemartspringboot.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.route.nilemartspringboot.properties.StoreProperties;
-import org.route.nilemartspringboot.dto.PageResponse;
 import org.route.nilemartspringboot.dto.product.AddProductRequest;
 import org.route.nilemartspringboot.dto.product.ProductResponse;
+import org.route.nilemartspringboot.exception.CategoryException;
 import org.route.nilemartspringboot.exception.ProductException;
 import org.route.nilemartspringboot.mapper.product.ProductMapper;
+import org.route.nilemartspringboot.model.Category;
 import org.route.nilemartspringboot.model.Product;
+import org.route.nilemartspringboot.properties.StoreProperties;
 import org.route.nilemartspringboot.repository.product.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Slf4j
 public class ProductService {
 
+    /** Fields a client may sort by. Anything else would make Spring Data throw a 500 error. */
+    private static final Set<String> SORT_FIELDS = Set.of("price", "name");
+
     private final ProductRepository productRepository;
+    private final CategoryService categoryService;
     private final StoreProperties storeProperties;
     private final ProductMapper productMapper;
 
-    public ProductService(ProductRepository productRepository, StoreProperties storeProperties, ProductMapper productMapper) {
+    public ProductService(ProductRepository productRepository, CategoryService categoryService,
+                          StoreProperties storeProperties, ProductMapper productMapper) {
         this.productRepository = productRepository;
+        this.categoryService = categoryService;
         this.storeProperties = storeProperties;
         this.productMapper = productMapper;
     }
@@ -38,75 +49,53 @@ public class ProductService {
      */
     public List<ProductResponse> getAvailableProducts() {
         log.info("start getting available products");
-        List<ProductResponse> availableProducts = new ArrayList<>();
-        for (Product p : productRepository.findAll()) {
-            if (p.getInStock() > 0)
-                availableProducts.add(productMapper.toProductResponse(p));
-        }
+        List<ProductResponse> availableProducts = productRepository.findByInStockGreaterThan(0).stream()
+                .map(productMapper::toProductResponse)
+                .toList();
         log.info("found {} available products", availableProducts.size());
         return availableProducts;
     }
 
     /**
-     * Finds one page of products. The products are filtered by category, then sorted, then cut
-     * down to the requested page.
+     * Finds one page of products. Filtering, sorting and paging are all done by the database.
      *
      * @param size      the number of products per page, at least 1
      * @param page      the page number, starting from zero
      * @param sort      the field to sort by: {@code price} or {@code name}
      * @param direction the sort direction: {@code asc} or {@code desc}
-     * @param category  the category to filter by (case-insensitive), or {@code null} or blank for all categories
+     * @param category  the category name to filter by (case-insensitive), or {@code null} or blank for all categories
      * @return the requested page, with empty content if it is past the last page
      * @throws ProductException with {@link HttpStatus#BAD_REQUEST} if the sort field or direction is not supported
      */
-    public PageResponse<ProductResponse> getAllProducts(int size, int page, String sort, String direction, String category) {
+    public Page<ProductResponse> getAllProducts(int size, int page, String sort, String direction, String category) {
         log.info("start getting products with size: {}, page: {}, sort: {}, direction: {}, category: {}",
                 size, page, sort, direction, category);
 
-        Comparator<Product> comparator = getComparator(sort, direction);
+        Pageable pageable = PageRequest.of(page, size, getSort(sort, direction));
 
-        List<Product> products = new ArrayList<>();
-        for (Product p : productRepository.findAll()) {
-            if (matchesCategory(p, category))
-                products.add(p);
-        }
-        products.sort(comparator);
+        Page<Product> products = (category == null || category.isBlank())
+                ? productRepository.findAll(pageable)
+                : productRepository.findByCategoryNameIgnoreCase(category.trim(), pageable);
 
-        int totalElements = products.size();
-        int totalPages = totalElements / size;
-        if (totalElements % size != 0) {
-            totalPages++;
-        }
-
-        // long avoids an int overflow when the page number is very large
-        long start = Math.min((long) page * size, totalElements);
-        long end = Math.min(start + size, totalElements);
-
-        List<ProductResponse> content = new ArrayList<>();
-        for (int i = (int) start; i < end; i++) {
-            content.add(productMapper.toProductResponse(products.get(i)));
-        }
-
-        PageResponse<ProductResponse> pageResponse = new PageResponse<>();
-        pageResponse.setPage(page);
-        pageResponse.setSize(size);
-        pageResponse.setContent(content);
-        pageResponse.setTotalElements(totalElements);
-        pageResponse.setTotalPages(totalPages);
-
-        log.info("returning {} of {} products", content.size(), totalElements);
-        return pageResponse;
+        log.info("returning {} of {} products", products.getNumberOfElements(), products.getTotalElements());
+        return products.map(productMapper::toProductResponse);
     }
 
     /**
-     * Saves a new product.
+     * Saves a new product in an existing category.
      *
      * @param request the product to save
      * @return the saved product, including its generated id
+     * @throws CategoryException with {@link HttpStatus#NOT_FOUND} if the category does not exist
      */
+    @Transactional
     public ProductResponse saveProduct(AddProductRequest request) {
         log.info("start saving product with name: {}", request.getName());
-        Product savedProduct = productRepository.save(productMapper.toProduct(request));
+        Category category = categoryService.findCategory(request.getCategoryId());
+
+        Product product = productMapper.toProduct(request);
+        product.setCategory(category);
+        Product savedProduct = productRepository.save(product);
         log.info("saved product with id: {}", savedProduct.getId());
         return productMapper.toProductResponse(savedProduct);
     }
@@ -130,13 +119,14 @@ public class ProductService {
      */
     public List<ProductResponse> getAllProductWithVat() {
         log.info("start getting products with vat rate: {}", storeProperties.getVatRate());
-        List<ProductResponse> products = new ArrayList<>();
-        BigDecimal totalVat = BigDecimal.valueOf(1).add(storeProperties.getVatRate());
-        for (Product p : productRepository.findAll()) {
-            ProductResponse response = productMapper.toProductResponse(p);
-            response.setPrice(p.getPrice().multiply(totalVat));
-            products.add(response);
-        }
+        BigDecimal totalVat = BigDecimal.ONE.add(storeProperties.getVatRate());
+        List<ProductResponse> products = productRepository.findAll().stream()
+                .map(p -> {
+                    ProductResponse response = productMapper.toProductResponse(p);
+                    response.setPrice(p.getPrice().multiply(totalVat));
+                    return response;
+                })
+                .toList();
         log.info("found {} products with vat", products.size());
         return products;
     }
@@ -150,8 +140,18 @@ public class ProductService {
      */
     public ProductResponse getProductById(Integer id) {
         log.info("start getting product with id: {}", id);
+        return productMapper.toProductResponse(findProduct(id));
+    }
+
+    /**
+     * Finds a product entity by its id, for services that need the entity rather than the response.
+     *
+     * @param id the product id
+     * @return the matching product
+     * @throws ProductException with {@link HttpStatus#NOT_FOUND} if the product does not exist
+     */
+    Product findProduct(Integer id) {
         return productRepository.findById(id)
-                .map(productMapper::toProductResponse)
                 .orElseThrow(() -> {
                     log.warn("product with id: {} not found", id);
                     return new ProductException("Product with id: " + id + " not found",
@@ -160,44 +160,27 @@ public class ProductService {
     }
 
     /**
-     * Checks whether a product belongs to a category.
-     *
-     * @param product  the product to check
-     * @param category the category, or {@code null} or blank to match every product
-     * @return {@code true} if the product matches
-     */
-    private boolean matchesCategory(Product product, String category) {
-        return category == null || category.isBlank()
-                || category.trim().equalsIgnoreCase(product.getCategory());
-    }
-
-    /**
-     * Builds the comparator used to sort products. Products with equal values are ordered by id,
-     * so a product never moves between pages.
+     * Builds the sort used for paging. Products with equal values are ordered by id, so a product
+     * never moves between pages.
      *
      * @param sort      the field to sort by: {@code price} or {@code name}
      * @param direction the sort direction: {@code asc} or {@code desc}
-     * @return the comparator
+     * @return the sort
      * @throws ProductException with {@link HttpStatus#BAD_REQUEST} if the sort field or direction is not supported
      */
-    private Comparator<Product> getComparator(String sort, String direction) {
-        Comparator<Product> comparator;
-        if ("price".equalsIgnoreCase(sort)) {
-            comparator = Comparator.comparing(Product::getPrice);
-        } else if ("name".equalsIgnoreCase(sort)) {
-            comparator = Comparator.comparing(Product::getName, String.CASE_INSENSITIVE_ORDER);
-        } else {
+    private Sort getSort(String sort, String direction) {
+        String field = sort.toLowerCase();
+        if (!SORT_FIELDS.contains(field)) {
             log.warn("unsupported sort: {}", sort);
             throw new ProductException("Sort must be price or name", HttpStatus.BAD_REQUEST);
         }
 
-        if ("desc".equalsIgnoreCase(direction)) {
-            comparator = comparator.reversed();
-        } else if (!"asc".equalsIgnoreCase(direction)) {
-            log.warn("unsupported direction: {}", direction);
-            throw new ProductException("Direction must be asc or desc", HttpStatus.BAD_REQUEST);
-        }
+        Sort.Direction sortDirection = Sort.Direction.fromOptionalString(direction)
+                .orElseThrow(() -> {
+                    log.warn("unsupported direction: {}", direction);
+                    return new ProductException("Direction must be asc or desc", HttpStatus.BAD_REQUEST);
+                });
 
-        return comparator.thenComparing(Product::getId);
+        return Sort.by(sortDirection, field).and(Sort.by("id"));
     }
 }

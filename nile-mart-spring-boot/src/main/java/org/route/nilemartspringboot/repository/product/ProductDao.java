@@ -10,9 +10,9 @@ public interface ProductDao {
 
     void save(Product product);
 
-    Product findById(String id);
+    Product findById(Integer id);
 
-    void deleteById(String id);
+    void deleteById(Integer id);
 
-    void updatePriceById(String id, BigDecimal price);
+    void updatePriceById(Integer id, BigDecimal price);
 }

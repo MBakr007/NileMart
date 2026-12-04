@@ -10,10 +10,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.route.nilemartspringboot.dto.ErrorResponse;
-import org.route.nilemartspringboot.dto.PageResponse;
 import org.route.nilemartspringboot.dto.product.AddProductRequest;
 import org.route.nilemartspringboot.dto.product.ProductResponse;
 import org.route.nilemartspringboot.service.ProductService;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,7 +47,7 @@ public class ProductController {
     @ApiResponse(responseCode = "200", description = "Page of products")
     @ApiResponse(responseCode = "400", description = "Invalid request parameter", content = @Content)
     @GetMapping
-    public ResponseEntity<PageResponse<ProductResponse>> getAllProducts(
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
             @Parameter(description = "Number of products per page, 10 if not sent", example = "10")
             @RequestParam(defaultValue = "10") @Min(1) @Max(10) int size,
             @Parameter(description = "Page number, starting from zero, 0 if not sent", example = "0")
@@ -58,7 +58,7 @@ public class ProductController {
             @Parameter(description = "Sort direction",
                     schema = @Schema(allowableValues = {"asc", "desc"}, defaultValue = "asc"))
             @RequestParam(defaultValue = "asc") String direction,
-            @Parameter(description = "Category to filter by (case-insensitive), all categories if not sent")
+            @Parameter(description = "Category name to filter by (case-insensitive), all categories if not sent")
             @RequestParam(required = false) String category) {
         return ResponseEntity.ok(productService.getAllProducts(size, page, sort, direction, category));
     }

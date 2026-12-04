@@ -1,10 +1,11 @@
 package org.route.nilemartspringboot.repository.product;
 
 import org.route.nilemartspringboot.exception.ProductException;
+import org.route.nilemartspringboot.model.Category;
 import org.route.nilemartspringboot.model.Product;
 import org.route.nilemartspringboot.repository.Database;
 import org.springframework.http.HttpStatus;
-//import org.route.nilemartspringboot.mapper.ProductRowMapper;
+//import org.route.nilemartspringboot.mapper.product.ProductRowMapper;
 //import org.springframework.dao.DataAccessException;
 //import org.springframework.dao.EmptyResultDataAccessException;
 //import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,27 +20,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link JdbcProductDao} implementation that reads and writes products using plain JDBC.
+ * {@link ProductDao} implementation that reads and writes products using plain JDBC.
+ *
+ * <p>A product row only stores {@code category_id}, so every query joins the categories table to
+ * build the product's {@link Category}.
  */
 @Repository
 public class JdbcProductDao implements ProductDao {
 //    private final JdbcTemplate jdbcTemplate;
 //    private final ProductRowMapper productRowMapper;
 //
-//    public InMemoryProductRepository(JdbcTemplate jdbcTemplate, ProductRowMapper productRowMapper) {
+//    public JdbcProductDao(JdbcTemplate jdbcTemplate, ProductRowMapper productRowMapper) {
 //        this.jdbcTemplate = jdbcTemplate;
 //        this.productRowMapper = productRowMapper;
 //    }
+
+    /**
+     * Selects products with their category. The category columns are aliased because both tables
+     * have {@code id}, {@code name} and {@code active}.
+     */
+    private static final String SELECT_PRODUCTS = """
+            select p.id, p.name, p.price, p.in_stock, p.active,
+                   c.id as category_id, c.name as category_name, c.slug as category_slug, c.active as category_active
+            from products p
+            join categories c on c.id = p.category_id
+            """;
 
     /**
      * Finds all products, converting every row into a {@link Product}.
      *
      * <p>Spring JdbcTemplate version (kept for reference):
      * <pre>{@code
-     * String sql = "select id, name, category, price, in_stock, active from products";
-     *
      * try {
-     *     return jdbcTemplate.query(sql, productRowMapper);
+     *     return jdbcTemplate.query(SELECT_PRODUCTS, productRowMapper);
      * } catch (DataAccessException e) {
      *     throw new ProductException("Database error while fetching products -> " + e.getMessage(),
      *             HttpStatus.INTERNAL_SERVER_ERROR);
@@ -51,11 +64,10 @@ public class JdbcProductDao implements ProductDao {
      */
     @Override
     public List<Product> findAll() {
-        String sql = "select id, name, category, price, in_stock, active from products";
         List<Product> products = new ArrayList<>();
 
         try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
+             PreparedStatement ps = conn.prepareStatement(SELECT_PRODUCTS);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
@@ -70,14 +82,15 @@ public class JdbcProductDao implements ProductDao {
     }
 
     /**
-     * Saves a new product. The id is not inserted because the database generates it.
+     * Saves a new product. The id is not inserted because the database generates it. The product's
+     * category must already exist; only its id is stored.
      *
      * <p>Spring JdbcTemplate version (kept for reference):
      * <pre>{@code
-     * String sql = "insert into products (name, category, price, in_stock, active) values (?, ?, ?, ?, ?)";
+     * String sql = "insert into products (name, category_id, price, in_stock, active) values (?, ?, ?, ?, ?)";
      *
      * try {
-     *     int rows = jdbcTemplate.update(sql, product.getName(), product.getCategory(),
+     *     int rows = jdbcTemplate.update(sql, product.getName(), product.getCategory().getId(),
      *             product.getPrice(), product.getInStock(), product.getActive());
      *     if (rows == 0) {
      *         throw new ProductException("Product was not saved", HttpStatus.INTERNAL_SERVER_ERROR);
@@ -89,20 +102,21 @@ public class JdbcProductDao implements ProductDao {
      * }</pre>
      *
      * @param product the product to save
-     * @throws ProductException if no row was affected or a database error occurs
+     * @throws ProductException if no row was affected or a database error occurs (for example, the
+     *                          category does not exist)
      */
     @Override
     public void save(Product product) {
-        String sql = "insert into products (name, category, price, in_stock, active) values (?, ?, ?, ?, ?)";
+        String sql = "insert into products (name, category_id, price, in_stock, active) values (?, ?, ?, ?, ?)";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, product.getName());
-            ps.setString(2, product.getCategory());
+            ps.setInt(2, product.getCategory().getId());
             ps.setBigDecimal(3, product.getPrice());
             ps.setInt(4, product.getInStock());
-            ps.setString(5, product.getActive());
+            ps.setBoolean(5, product.getActive());
 
             int rows = ps.executeUpdate();
             if (rows == 0) {
@@ -121,10 +135,8 @@ public class JdbcProductDao implements ProductDao {
      *
      * <p>Spring JdbcTemplate version (kept for reference):
      * <pre>{@code
-     * String sql = "select id, name, category, price, in_stock, active from products where id = ?";
-     *
      * try {
-     *     return jdbcTemplate.queryForObject(sql, productRowMapper, id);
+     *     return jdbcTemplate.queryForObject(SELECT_PRODUCTS + " where p.id = ?", productRowMapper, id);
      * } catch (EmptyResultDataAccessException e) {
      *     throw new ProductException("Product with id: " + id + " not found",
      *             HttpStatus.NOT_FOUND);
@@ -142,14 +154,13 @@ public class JdbcProductDao implements ProductDao {
      *                          (connection failed, bad SQL, wrong column name, ...)
      */
     @Override
-    public Product findById(String id) {
-
-        String sql = "select id, name, category, price, in_stock, active from products where id = ?";
+    public Product findById(Integer id) {
+        String sql = SELECT_PRODUCTS + " where p.id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, id);
+            ps.setInt(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -190,15 +201,16 @@ public class JdbcProductDao implements ProductDao {
      * @param id the product id
      * @throws ProductException with {@link HttpStatus#NOT_FOUND} if the product does not exist, or
      *                          {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
+     *                          (for example, the product is still in a cart)
      */
     @Override
-    public void deleteById(String id) {
+    public void deleteById(Integer id) {
         String sql = "delete from products where id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, id);
+            ps.setInt(1, id);
 
             int rows = ps.executeUpdate();
             if (rows == 0) {
@@ -239,14 +251,14 @@ public class JdbcProductDao implements ProductDao {
      *                          {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
      */
     @Override
-    public void updatePriceById(String id, BigDecimal price) {
+    public void updatePriceById(Integer id, BigDecimal price) {
         String sql = "update products set price = ? where id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setBigDecimal(1, price);
-            ps.setString(2, id);
+            ps.setInt(2, id);
 
             int rows = ps.executeUpdate();
             if (rows == 0) {
@@ -262,21 +274,27 @@ public class JdbcProductDao implements ProductDao {
     }
 
     /**
-     * Converts the current row of the {@link ResultSet} into a {@link Product}
-     * (same job as {@code ProductRowMapper} does for {@code JdbcTemplate}).
+     * Converts the current row of the {@link ResultSet} into a {@link Product} with its
+     * {@link Category} (same job as {@code ProductRowMapper} does for {@code JdbcTemplate}).
      *
      * @param rs the result set, positioned on the row to convert
      * @return the converted product
      * @throws SQLException if a column cannot be read
      */
     private Product mapRow(ResultSet rs) throws SQLException {
+        Category category = new Category();
+        category.setId(rs.getInt("category_id"));
+        category.setName(rs.getString("category_name"));
+        category.setSlug(rs.getString("category_slug"));
+        category.setActive(rs.getBoolean("category_active"));
+
         Product product = new Product();
         product.setId(rs.getInt("id"));
         product.setName(rs.getString("name"));
-        product.setCategory(rs.getString("category"));
+        product.setCategory(category);
         product.setPrice(rs.getBigDecimal("price"));
         product.setInStock(rs.getInt("in_stock"));
-        product.setActive(rs.getString("active"));
+        product.setActive(rs.getBoolean("active"));
         return product;
     }
 }

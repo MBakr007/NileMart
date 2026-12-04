@@ -1,6 +1,7 @@
 package org.route.nilemartspringboot.dto.product;
 
 import lombok.Data;
+import org.route.nilemartspringboot.dto.category.CategoryResponse;
 
 import java.math.BigDecimal;
 
@@ -8,6 +9,6 @@ import java.math.BigDecimal;
 public class ProductResponse {
     private Integer id;
     private String name;
-    private String category;
+    private CategoryResponse category;
     private BigDecimal price;
 }

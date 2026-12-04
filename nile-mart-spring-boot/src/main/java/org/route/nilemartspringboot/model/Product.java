@@ -6,15 +6,21 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
-@Data
+// @Getter/@Setter instead of @Data: @Data's toString/equals/hashCode would follow the
+// category -> products -> category relation forever.
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -24,14 +30,15 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    @Column(nullable = false,  length = 200)
+    @Column(nullable = false, length = 200)
     private String name;
-    @Column(nullable = false,  length = 100)
-    private String category;
-    @Column(nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
-    @Column(nullable = false,  length = 10)
+    @Column(name = "in_stock", nullable = false)
     private Integer inStock;
-    @Column(nullable = false,  length = 100)
-    private String active;
+    @Column(nullable = false)
+    private Boolean active;
 }

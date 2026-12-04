@@ -137,13 +137,13 @@ public class JdbcCategoryDao implements CategoryDao {
      *                           {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
      */
     @Override
-    public Category findById(String id) {
+    public Category findById(Integer id) {
         String sql = "select id, name, slug, active from categories where id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, id);
+            ps.setInt(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -186,13 +186,13 @@ public class JdbcCategoryDao implements CategoryDao {
      *                           {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
      */
     @Override
-    public void deleteById(String id) {
+    public void deleteById(Integer id) {
         String sql = "delete from categories where id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, id);
+            ps.setInt(1, id);
 
             int rows = ps.executeUpdate();
             if (rows == 0) {
@@ -233,14 +233,14 @@ public class JdbcCategoryDao implements CategoryDao {
      *                           {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
      */
     @Override
-    public void updateActiveById(String id, boolean active) {
+    public void updateActiveById(Integer id, boolean active) {
         String sql = "update categories set active = ? where id = ?";
 
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setBoolean(1, active);
-            ps.setString(2, id);
+            ps.setInt(2, id);
 
             int rows = ps.executeUpdate();
             if (rows == 0) {

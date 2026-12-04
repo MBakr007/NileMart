@@ -1,11 +1,22 @@
 package org.route.nilemartspringboot.repository.cart;
 
 import org.route.nilemartspringboot.model.Cart;
-import org.route.nilemartspringboot.model.CartItem;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-public interface CartRepository {
+import java.util.List;
+import java.util.Optional;
 
-    Cart getCart(String customerId);
+@Repository
+public interface CartRepository extends JpaRepository<Cart, Integer> {
 
-    void addItem(CartItem cartItem, String customerId);
+    @Override
+    @EntityGraph(attributePaths = {"cartItems", "cartItems.product"})
+    List<Cart> findAll();
+
+    @EntityGraph(attributePaths = {"customer", "cartItems", "cartItems.product"})
+    Optional<Cart> findByCustomerId(Integer customerId);
+
+    boolean existsByCustomerId(Integer customerId);
 }

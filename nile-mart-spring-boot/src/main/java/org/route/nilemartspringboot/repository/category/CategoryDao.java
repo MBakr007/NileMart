@@ -9,9 +9,9 @@ public interface CategoryDao {
 
     void save(Category category);
 
-    Category findById(String id);
+    Category findById(Integer id);
 
-    void deleteById(String id);
+    void deleteById(Integer id);
 
-    void updateActiveById(String id, boolean active);
+    void updateActiveById(Integer id, boolean active);
 }

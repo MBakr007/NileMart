@@ -37,6 +37,19 @@ public class GlobalExceptionHandler {
                 ex.getStatus());
     }
 
+    @ExceptionHandler(CustomerException.class)
+    public ResponseEntity<ErrorResponse> handleCustomerException(CustomerException ex, HttpServletRequest request) {
+        return new ResponseEntity<>(
+                ErrorResponse.builder()
+                        .timestamp(LocalDateTime.now())
+                        .message(ex.getMessage())
+                        .status(ex.getHttpStatus())
+                        .path(request.getRequestURI())
+                        .error(request.getMethod())
+                        .build(),
+                ex.getHttpStatus());
+    }
+
     @ExceptionHandler(ProductException.class)
     public ResponseEntity<ErrorResponse> handleProductException(ProductException ex, HttpServletRequest request) {
         return new ResponseEntity<>(

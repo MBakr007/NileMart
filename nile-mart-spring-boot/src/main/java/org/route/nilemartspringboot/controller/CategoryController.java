@@ -10,10 +10,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.route.nilemartspringboot.dto.ErrorResponse;
-import org.route.nilemartspringboot.dto.PageResponse;
 import org.route.nilemartspringboot.dto.category.AddCategoryRequest;
 import org.route.nilemartspringboot.dto.category.CategoryResponse;
 import org.route.nilemartspringboot.service.CategoryService;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,7 +46,7 @@ public class CategoryController {
     @ApiResponse(responseCode = "200", description = "Page of categories")
     @ApiResponse(responseCode = "400", description = "Invalid request parameter", content = @Content)
     @GetMapping
-    public ResponseEntity<PageResponse<CategoryResponse>> getAllCategories(
+    public ResponseEntity<Page<CategoryResponse>> getAllCategories(
             @Parameter(description = "Number of categories per page, 10 if not sent", example = "10")
             @RequestParam(defaultValue = "10") @Min(1) @Max(10) int size,
             @Parameter(description = "Page number, starting from zero, 0 if not sent", example = "0")
