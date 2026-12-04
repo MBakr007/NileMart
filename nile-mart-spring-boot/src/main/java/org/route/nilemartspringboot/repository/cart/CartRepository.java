@@ -15,8 +15,8 @@ public interface CartRepository extends JpaRepository<Cart, Integer> {
     @EntityGraph(attributePaths = {"cartItems", "cartItems.product"})
     List<Cart> findAll();
 
-    @EntityGraph(attributePaths = {"customer", "cartItems", "cartItems.product"})
-    Optional<Cart> findByCustomerId(Integer customerId);
+    @EntityGraph(attributePaths = {"user", "cartItems", "cartItems.product"})
+    Optional<Cart> findByUserId(Integer userId);
 
-    boolean existsByCustomerId(Integer customerId);
+    boolean existsByUserId(Integer userId);
 }

@@ -8,7 +8,7 @@ import lombok.Data;
 public class CartItemRequest {
     @NotNull
     @Positive
-    private Integer customerId;
+    private Integer userId;
     @NotNull
     @Positive
     private Integer productId;

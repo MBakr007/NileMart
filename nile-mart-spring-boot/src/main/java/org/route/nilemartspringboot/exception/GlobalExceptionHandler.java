@@ -37,8 +37,8 @@ public class GlobalExceptionHandler {
                 ex.getStatus());
     }
 
-    @ExceptionHandler(CustomerException.class)
-    public ResponseEntity<ErrorResponse> handleCustomerException(CustomerException ex, HttpServletRequest request) {
+    @ExceptionHandler(UserException.class)
+    public ResponseEntity<ErrorResponse> handleUserException(UserException ex, HttpServletRequest request) {
         return new ResponseEntity<>(
                 ErrorResponse.builder()
                         .timestamp(LocalDateTime.now())

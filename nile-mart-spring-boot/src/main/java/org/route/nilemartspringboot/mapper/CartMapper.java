@@ -4,11 +4,11 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.route.nilemartspringboot.dto.cart.CartItemResponse;
 import org.route.nilemartspringboot.dto.cart.CartResponse;
-import org.route.nilemartspringboot.dto.customer.CustomerResponse;
+import org.route.nilemartspringboot.dto.user.UserResponse;
 import org.route.nilemartspringboot.mapper.product.ProductMapper;
 import org.route.nilemartspringboot.model.Cart;
 import org.route.nilemartspringboot.model.CartItem;
-import org.route.nilemartspringboot.model.Customer;
+import org.route.nilemartspringboot.model.User;
 
 @Mapper(componentModel = "spring", uses = ProductMapper.class)
 public interface CartMapper {
@@ -19,5 +19,5 @@ public interface CartMapper {
 
     CartItemResponse toCartItemResponse(CartItem cartItem);
 
-    CustomerResponse toCustomerResponse(Customer customer);
+    UserResponse toUserResponse(User user);
 }

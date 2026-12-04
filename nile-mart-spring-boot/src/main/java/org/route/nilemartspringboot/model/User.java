@@ -28,8 +28,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "customers")
-public class Customer {
+@Table(name = "users")
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -48,9 +48,9 @@ public class Customer {
     private String email;
     @Column(nullable = false, length = 20)
     private String phone;
-    @OneToOne(mappedBy = "customer")
+    @OneToOne(mappedBy = "user")
     private Cart cart;
-    @OneToMany(mappedBy = "customer")
+    @OneToMany(mappedBy = "user")
     @Builder.Default
     private List<Address> addresses = new ArrayList<>();
 }

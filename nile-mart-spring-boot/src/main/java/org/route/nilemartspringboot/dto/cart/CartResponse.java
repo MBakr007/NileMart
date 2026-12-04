@@ -1,7 +1,7 @@
 package org.route.nilemartspringboot.dto.cart;
 
 import lombok.Data;
-import org.route.nilemartspringboot.dto.customer.CustomerResponse;
+import org.route.nilemartspringboot.dto.user.UserResponse;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 public class CartResponse {
     private Integer id;
-    private CustomerResponse customer;
+    private UserResponse user;
     private List<CartItemResponse> cartItems;
     private BigDecimal totalPrice;
 }

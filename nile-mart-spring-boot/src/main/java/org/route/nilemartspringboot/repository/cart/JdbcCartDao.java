@@ -7,7 +7,7 @@ import org.route.nilemartspringboot.mapper.product.ProductRowMapper;
 import org.route.nilemartspringboot.model.Cart;
 import org.route.nilemartspringboot.model.CartItem;
 import org.route.nilemartspringboot.model.CartItemId;
-import org.route.nilemartspringboot.model.Customer;
+import org.route.nilemartspringboot.model.User;
 import org.route.nilemartspringboot.model.Product;
 import org.route.nilemartspringboot.repository.Database;
 import org.springframework.http.HttpStatus;
@@ -30,8 +30,8 @@ public class JdbcCartDao implements CartDao {
             select ca.id as cart_id,
                    cu.id, cu.name, cu.hash_password, cu.role, cu.account_status, cu.email, cu.phone
             from carts ca
-            join customers cu on cu.id = ca.customer_id
-            where ca.customer_id = ?
+            join users cu on cu.id = ca.user_id
+            where ca.user_id = ?
             """;
 
     // the product and category columns use the aliases ProductRowMapper expects
@@ -52,29 +52,29 @@ public class JdbcCartDao implements CartDao {
     }
 
     /**
-     * Finds the cart of a customer with the customer and all cart items. Uses one query for the cart
-     * and customer, and a second one for the items with their products and categories.
+     * Finds the cart of a user with the user and all cart items. Uses one query for the cart
+     * and user, and a second one for the items with their products and categories.
      *
-     * @param customerId the customer id
+     * @param userId the user id
      * @return the cart
-     * @throws CartException with {@link HttpStatus#NOT_FOUND} if the customer has no cart, or
+     * @throws CartException with {@link HttpStatus#NOT_FOUND} if the user has no cart, or
      *                       {@link HttpStatus#INTERNAL_SERVER_ERROR} for any database problem
      */
     @Override
-    public Cart getCart(Integer customerId) {
+    public Cart getCart(Integer userId) {
         try (Connection conn = Database.getConnection()) {
 
             Cart cart;
             try (PreparedStatement ps = conn.prepareStatement(SELECT_CART)) {
-                ps.setInt(1, customerId);
+                ps.setInt(1, userId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
-                        throw new CartException("No cart is assigned to customer with id: " + customerId,
+                        throw new CartException("No cart is assigned to user with id: " + userId,
                                 HttpStatus.NOT_FOUND);
                     }
                     cart = new Cart();
                     cart.setId(rs.getInt("cart_id"));
-                    cart.setCustomer(mapCustomer(rs));
+                    cart.setUser(mapUser(rs));
                 }
             }
 
@@ -90,23 +90,23 @@ public class JdbcCartDao implements CartDao {
             return cart;
 
         } catch (SQLException e) {
-            throw new CartException("Database error while fetching cart of customer with id: " + customerId
+            throw new CartException("Database error while fetching cart of user with id: " + userId
                     + " -> " + e.getMessage(),
                     HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
-     * Adds an item to the cart of a customer. The cart id is looked up from the customer id in the
-     * same statement, so no row is inserted if the customer has no cart.
+     * Adds an item to the cart of a user. The cart id is looked up from the user id in the
+     * same statement, so no row is inserted if the user has no cart.
      *
      * <p>Spring JdbcTemplate version (kept for reference):
      * <pre>{@code
      * try {
      *     int rows = jdbcTemplate.update(sql, cartItem.getProduct().getId(), cartItem.getQuantity(),
-     *             cartItem.getAddedAt(), cartItem.getLineTotal(), customerId);
+     *             cartItem.getAddedAt(), cartItem.getLineTotal(), userId);
      *     if (rows == 0) {
-     *         throw new CartException("No cart is assigned to customer with id: " + customerId,
+     *         throw new CartException("No cart is assigned to user with id: " + userId,
      *                 HttpStatus.NOT_FOUND);
      *     }
      * } catch (DuplicateKeyException e) {
@@ -118,16 +118,16 @@ public class JdbcCartDao implements CartDao {
      * }</pre>
      *
      * @param cartItem   the item to add, with its product, quantity, added date and line total
-     * @param customerId the customer id
-     * @throws CartException with {@link HttpStatus#NOT_FOUND} if the customer has no cart,
+     * @param userId the user id
+     * @throws CartException with {@link HttpStatus#NOT_FOUND} if the user has no cart,
      *                       {@link HttpStatus#CONFLICT} if the product is already in the cart, or
      *                       {@link HttpStatus#INTERNAL_SERVER_ERROR} for any other database problem
      */
     @Override
-    public void addItem(CartItem cartItem, Integer customerId) {
+    public void addItem(CartItem cartItem, Integer userId) {
         String sql = """
                 insert into cart_items (cart_id, product_id, quantity, added_at, line_total)
-                select id, ?, ?, ?, ? from carts where customer_id = ?
+                select id, ?, ?, ?, ? from carts where user_id = ?
                 """;
 
         try (Connection conn = Database.getConnection();
@@ -137,11 +137,11 @@ public class JdbcCartDao implements CartDao {
             ps.setInt(2, cartItem.getQuantity());
             ps.setObject(3, cartItem.getAddedAt());
             ps.setBigDecimal(4, cartItem.getLineTotal());
-            ps.setInt(5, customerId);
+            ps.setInt(5, userId);
 
             int rows = ps.executeUpdate();
             if (rows == 0) {
-                throw new CartException("No cart is assigned to customer with id: " + customerId,
+                throw new CartException("No cart is assigned to user with id: " + userId,
                         HttpStatus.NOT_FOUND);
             }
 
@@ -150,26 +150,26 @@ public class JdbcCartDao implements CartDao {
             throw new CartException("Product with id: " + cartItem.getProduct().getId() + " is already in the cart",
                     HttpStatus.CONFLICT);
         } catch (SQLException e) {
-            throw new CartException("Database error while adding item to cart of customer with id: " + customerId
+            throw new CartException("Database error while adding item to cart of user with id: " + userId
                     + " -> " + e.getMessage(),
                     HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
-     * Converts the customer columns of the current row into a {@link Customer}.
+     * Converts the user columns of the current row into a {@link User}.
      */
-    private Customer mapCustomer(ResultSet rs) throws SQLException {
-        Customer customer = new Customer();
-        customer.setId(rs.getInt("id"));
-        customer.setName(rs.getString("name"));
-        customer.setHashPassword(rs.getString("hash_password"));
+    private User mapUser(ResultSet rs) throws SQLException {
+        User user = new User();
+        user.setId(rs.getInt("id"));
+        user.setName(rs.getString("name"));
+        user.setHashPassword(rs.getString("hash_password"));
         // the enums are stored by name (EnumType.STRING)
-        customer.setRole(Role.valueOf(rs.getString("role")));
-        customer.setAccountStatus(AccountStatus.valueOf(rs.getString("account_status")));
-        customer.setEmail(rs.getString("email"));
-        customer.setPhone(rs.getString("phone"));
-        return customer;
+        user.setRole(Role.valueOf(rs.getString("role")));
+        user.setAccountStatus(AccountStatus.valueOf(rs.getString("account_status")));
+        user.setEmail(rs.getString("email"));
+        user.setPhone(rs.getString("phone"));
+        return user;
     }
 
     /**

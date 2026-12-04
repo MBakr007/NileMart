@@ -5,7 +5,7 @@ import org.route.nilemartspringboot.model.CartItem;
 
 public interface CartDao {
 
-    Cart getCart(Integer customerId);
+    Cart getCart(Integer userId);
 
-    void addItem(CartItem cartItem, Integer customerId);
+    void addItem(CartItem cartItem, Integer userId);
 }

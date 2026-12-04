@@ -1,9 +1,9 @@
-package org.route.nilemartspringboot.dto.customer;
+package org.route.nilemartspringboot.dto.user;
 
 import lombok.Data;
 
 @Data
-public class CustomerResponse {
+public class UserResponse {
     private Integer id;
     private String name;
     private String email;
