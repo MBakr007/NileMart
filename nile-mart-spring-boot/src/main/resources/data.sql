@@ -8,55 +8,164 @@
 -- (category slug, user email, product name) instead of hard-coding ids.
 
 -- ===================== categories =====================
-INSERT INTO categories (name, slug, active) VALUES ('Electronics', 'electronics', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Home and Kitchen', 'home-and-kitchen', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Fashion', 'fashion', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Groceries', 'groceries', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Books', 'books', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Sports', 'sports', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Beauty', 'beauty', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Toys', 'toys', TRUE);
-INSERT INTO categories (name, slug, active) VALUES ('Garden', 'garden', FALSE);
-INSERT INTO categories (name, slug, active) VALUES ('Automotive', 'automotive', FALSE);
+-- 15 categories, 3 for each of the store's 5 departments (Electronics, Fashion, Home and Kitchen, Beauty, Books).
+-- Electronics
+INSERT INTO categories (name, slug, active) VALUES ('Mobile Phones', 'mobile-phones', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Laptops', 'laptops', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Audio', 'audio', TRUE);
+-- Fashion
+INSERT INTO categories (name, slug, active) VALUES ('Men''s Clothing', 'mens-clothing', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Women''s Clothing', 'womens-clothing', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Shoes', 'shoes', TRUE);
+-- Home and Kitchen
+INSERT INTO categories (name, slug, active) VALUES ('Kitchen Appliances', 'kitchen-appliances', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Cookware', 'cookware', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Home Decor', 'home-decor', TRUE);
+-- Beauty
+INSERT INTO categories (name, slug, active) VALUES ('Skincare', 'skincare', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Hair Care', 'hair-care', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Fragrances', 'fragrances', TRUE);
+-- Books
+INSERT INTO categories (name, slug, active) VALUES ('Fiction', 'fiction', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Business and Technology', 'business-books', TRUE);
+INSERT INTO categories (name, slug, active) VALUES ('Children''s Books', 'childrens-books', TRUE);
 
 -- ===================== products =====================
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Wireless Headphones', (SELECT id FROM categories WHERE slug = 'electronics'), 1499.00, 35, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Smart Watch', (SELECT id FROM categories WHERE slug = 'electronics'), 2999.99, 20, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Bluetooth Speaker', (SELECT id FROM categories WHERE slug = 'electronics'), 899.50, 0, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('USB-C Charger', (SELECT id FROM categories WHERE slug = 'electronics'), 349.00, 120, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Coffee Maker', (SELECT id FROM categories WHERE slug = 'home-and-kitchen'), 2199.00, 15, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Non-Stick Frying Pan', (SELECT id FROM categories WHERE slug = 'home-and-kitchen'), 549.00, 40, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Electric Kettle', (SELECT id FROM categories WHERE slug = 'home-and-kitchen'), 799.00, 25, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Egyptian Cotton Tea Towels', (SELECT id FROM categories WHERE slug = 'home-and-kitchen'), 180.00, 75, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Cotton T-Shirt', (SELECT id FROM categories WHERE slug = 'fashion'), 299.00, 200, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Denim Jacket', (SELECT id FROM categories WHERE slug = 'fashion'), 1199.00, 30, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Leather Belt', (SELECT id FROM categories WHERE slug = 'fashion'), 349.00, 0, FALSE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Basmati Rice 5 kg', (SELECT id FROM categories WHERE slug = 'groceries'), 425.00, 80, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Olive Oil 1 L', (SELECT id FROM categories WHERE slug = 'groceries'), 380.00, 60, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Clean Coding Guide', (SELECT id FROM categories WHERE slug = 'books'), 450.00, 18, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('History of the Nile', (SELECT id FROM categories WHERE slug = 'books'), 275.00, 22, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Football', (SELECT id FROM categories WHERE slug = 'sports'), 399.00, 50, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Yoga Mat', (SELECT id FROM categories WHERE slug = 'sports'), 449.00, 45, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Face Moisturizer', (SELECT id FROM categories WHERE slug = 'beauty'), 320.00, 65, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Wooden Puzzle', (SELECT id FROM categories WHERE slug = 'toys'), 199.00, 90, TRUE);
-INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Garden Hose 20 m', (SELECT id FROM categories WHERE slug = 'garden'), 650.00, 0, FALSE);
+-- 60 products, 4 per category. Stock to try the rules with:
+--   out of stock (0):     Oppo Reno 11, ASUS Vivobook 16, Canvas Sneakers, Cast Iron Skillet, Leading Teams
+--   low stock (5 or less): Xiaomi Redmi Note 13 (3), HP Pavilion 15 (5), Soundbar 2.1 (4), High Waist Jeans (2),
+--                          Air Fryer 4L (1)
+--   inactive:             Leather Belt, Leave-In Conditioner
+-- Mobile Phones
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Samsung Galaxy A55 128GB', (SELECT id FROM categories WHERE slug = 'mobile-phones'), 14999.00, 25, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Xiaomi Redmi Note 13', (SELECT id FROM categories WHERE slug = 'mobile-phones'), 9499.00, 3, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Oppo Reno 11', (SELECT id FROM categories WHERE slug = 'mobile-phones'), 17999.00, 0, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Realme C67', (SELECT id FROM categories WHERE slug = 'mobile-phones'), 7299.00, 40, TRUE);
+-- Laptops
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Lenovo IdeaPad Slim 3', (SELECT id FROM categories WHERE slug = 'laptops'), 27999.00, 12, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('HP Pavilion 15', (SELECT id FROM categories WHERE slug = 'laptops'), 32999.00, 5, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Dell Inspiron 14', (SELECT id FROM categories WHERE slug = 'laptops'), 35999.00, 8, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('ASUS Vivobook 16', (SELECT id FROM categories WHERE slug = 'laptops'), 29499.00, 0, TRUE);
+-- Audio
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Wireless Headphones', (SELECT id FROM categories WHERE slug = 'audio'), 1499.00, 35, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Bluetooth Speaker', (SELECT id FROM categories WHERE slug = 'audio'), 899.50, 20, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Wireless Earbuds', (SELECT id FROM categories WHERE slug = 'audio'), 1199.00, 60, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Soundbar 2.1', (SELECT id FROM categories WHERE slug = 'audio'), 4599.00, 4, TRUE);
+-- Men's Clothing
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Cotton T-Shirt', (SELECT id FROM categories WHERE slug = 'mens-clothing'), 299.00, 200, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Denim Jacket', (SELECT id FROM categories WHERE slug = 'mens-clothing'), 1199.00, 30, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Slim Fit Chinos', (SELECT id FROM categories WHERE slug = 'mens-clothing'), 649.00, 45, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Leather Belt', (SELECT id FROM categories WHERE slug = 'mens-clothing'), 349.00, 0, FALSE);
+-- Women's Clothing
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Linen Summer Dress', (SELECT id FROM categories WHERE slug = 'womens-clothing'), 899.00, 25, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Knit Cardigan', (SELECT id FROM categories WHERE slug = 'womens-clothing'), 749.00, 18, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('High Waist Jeans', (SELECT id FROM categories WHERE slug = 'womens-clothing'), 799.00, 2, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Silk Scarf', (SELECT id FROM categories WHERE slug = 'womens-clothing'), 399.00, 50, TRUE);
+-- Shoes
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Running Shoes', (SELECT id FROM categories WHERE slug = 'shoes'), 1899.00, 30, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Leather Loafers', (SELECT id FROM categories WHERE slug = 'shoes'), 1599.00, 14, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Canvas Sneakers', (SELECT id FROM categories WHERE slug = 'shoes'), 699.00, 0, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Sport Sandals', (SELECT id FROM categories WHERE slug = 'shoes'), 499.00, 55, TRUE);
+-- Kitchen Appliances
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Coffee Maker', (SELECT id FROM categories WHERE slug = 'kitchen-appliances'), 2199.00, 15, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Electric Kettle', (SELECT id FROM categories WHERE slug = 'kitchen-appliances'), 799.00, 25, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Air Fryer 4L', (SELECT id FROM categories WHERE slug = 'kitchen-appliances'), 3299.00, 1, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Hand Blender', (SELECT id FROM categories WHERE slug = 'kitchen-appliances'), 899.00, 22, TRUE);
+-- Cookware
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Non-Stick Frying Pan', (SELECT id FROM categories WHERE slug = 'cookware'), 549.00, 40, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Stainless Steel Pot Set', (SELECT id FROM categories WHERE slug = 'cookware'), 2499.00, 10, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Cast Iron Skillet', (SELECT id FROM categories WHERE slug = 'cookware'), 1199.00, 0, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Baking Tray Set', (SELECT id FROM categories WHERE slug = 'cookware'), 449.00, 35, TRUE);
+-- Home Decor
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Egyptian Cotton Towels', (SELECT id FROM categories WHERE slug = 'home-decor'), 180.00, 75, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Ceramic Vase', (SELECT id FROM categories WHERE slug = 'home-decor'), 349.00, 20, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Wall Clock', (SELECT id FROM categories WHERE slug = 'home-decor'), 499.00, 16, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Scented Candle Set', (SELECT id FROM categories WHERE slug = 'home-decor'), 279.00, 40, TRUE);
+-- Skincare
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Face Moisturizer', (SELECT id FROM categories WHERE slug = 'skincare'), 320.00, 65, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Sunscreen SPF 50', (SELECT id FROM categories WHERE slug = 'skincare'), 289.00, 80, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Vitamin C Serum', (SELECT id FROM categories WHERE slug = 'skincare'), 459.00, 30, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Clay Face Mask', (SELECT id FROM categories WHERE slug = 'skincare'), 199.00, 45, TRUE);
+-- Hair Care
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Argan Oil Shampoo', (SELECT id FROM categories WHERE slug = 'hair-care'), 179.00, 70, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Hair Dryer 2000W', (SELECT id FROM categories WHERE slug = 'hair-care'), 1299.00, 12, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Hair Straightener', (SELECT id FROM categories WHERE slug = 'hair-care'), 999.00, 9, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Leave-In Conditioner', (SELECT id FROM categories WHERE slug = 'hair-care'), 149.00, 0, FALSE);
+-- Fragrances
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Oud Eau de Parfum', (SELECT id FROM categories WHERE slug = 'fragrances'), 1899.00, 20, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Citrus Eau de Toilette', (SELECT id FROM categories WHERE slug = 'fragrances'), 1199.00, 25, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Musk Body Mist', (SELECT id FROM categories WHERE slug = 'fragrances'), 349.00, 60, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Amber Perfume Oil', (SELECT id FROM categories WHERE slug = 'fragrances'), 599.00, 11, TRUE);
+-- Fiction
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('The Nile Mystery', (SELECT id FROM categories WHERE slug = 'fiction'), 275.00, 22, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Desert Stars', (SELECT id FROM categories WHERE slug = 'fiction'), 225.00, 30, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Cairo Nights', (SELECT id FROM categories WHERE slug = 'fiction'), 250.00, 18, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('The Last Pharaoh', (SELECT id FROM categories WHERE slug = 'fiction'), 299.00, 26, TRUE);
+-- Business and Technology
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Clean Coding Guide', (SELECT id FROM categories WHERE slug = 'business-books'), 450.00, 18, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Startup Playbook', (SELECT id FROM categories WHERE slug = 'business-books'), 399.00, 24, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Personal Finance Basics', (SELECT id FROM categories WHERE slug = 'business-books'), 329.00, 33, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Leading Teams', (SELECT id FROM categories WHERE slug = 'business-books'), 375.00, 0, TRUE);
+-- Children's Books
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Animal Alphabet', (SELECT id FROM categories WHERE slug = 'childrens-books'), 149.00, 50, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Bedtime Stories', (SELECT id FROM categories WHERE slug = 'childrens-books'), 199.00, 40, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Space Adventures', (SELECT id FROM categories WHERE slug = 'childrens-books'), 179.00, 35, TRUE);
+INSERT INTO products (name, category_id, price, in_stock, active) VALUES ('Colouring Book', (SELECT id FROM categories WHERE slug = 'childrens-books'), 99.00, 90, TRUE);
+
+-- ===================== brands =====================
+-- 10 brands. Realme is inactive, so its products cannot be added to a cart or ordered.
+INSERT INTO brands (name, slug, active) VALUES ('Samsung', 'samsung', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Xiaomi', 'xiaomi', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Oppo', 'oppo', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Realme', 'realme', FALSE);
+INSERT INTO brands (name, slug, active) VALUES ('Lenovo', 'lenovo', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('HP', 'hp', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Dell', 'dell', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('ASUS', 'asus', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Philips', 'philips', TRUE);
+INSERT INTO brands (name, slug, active) VALUES ('Tefal', 'tefal', TRUE);
+
+-- A brand is optional: the products not listed here (books, clothes, beauty and so on) have none.
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'samsung') WHERE name IN ('Samsung Galaxy A55 128GB', 'Wireless Earbuds', 'Soundbar 2.1');
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'xiaomi') WHERE name IN ('Xiaomi Redmi Note 13', 'Bluetooth Speaker');
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'oppo') WHERE name = 'Oppo Reno 11';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'realme') WHERE name = 'Realme C67';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'lenovo') WHERE name = 'Lenovo IdeaPad Slim 3';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'hp') WHERE name = 'HP Pavilion 15';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'dell') WHERE name = 'Dell Inspiron 14';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'asus') WHERE name = 'ASUS Vivobook 16';
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'philips') WHERE name IN ('Wireless Headphones', 'Coffee Maker', 'Electric Kettle', 'Hand Blender', 'Hair Dryer 2000W', 'Hair Straightener');
+UPDATE products SET brand_id = (SELECT id FROM brands WHERE slug = 'tefal') WHERE name IN ('Air Fryer 4L', 'Non-Stick Frying Pan', 'Stainless Steel Pot Set', 'Cast Iron Skillet');
 
 -- ===================== users =====================
--- The password values are placeholders, not real hashes. Replace them once password hashing is set up.
-INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Ahmed Hassan', '{noop}password', 'CUSTOMER', 'ACTIVE', 'ahmed.hassan@example.com', '+201001234567');
-INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Mona Ali', '{noop}password', 'CUSTOMER', 'ACTIVE', 'mona.ali@example.com', '+201112345678');
-INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Omar Khaled', '{noop}password', 'CUSTOMER', 'BLOCKED', 'omar.khaled@example.com', '+201223456789');
-INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Sara Mahmoud', '{noop}password', 'ADMIN', 'ACTIVE', 'sara.mahmoud@example.com', '+201534567890');
-INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Youssef Adel', '{noop}password', 'WAREHOUSE', 'ACTIVE', 'youssef.adel@example.com', '+201045678901');
+-- Every seeded user has the password Password1 (stored as a BCrypt hash).
+-- 1 admin, 1 warehouse user and 3 customers (Omar is blocked).
+INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('NileMart Admin', '$2a$10$fCrUtvcXJNXz86/7Kmhc0eAJamcJ.P2UFZ0vIANRdIOuEq91YSlDi', 'ADMIN', 'ACTIVE', 'admin@nilemart.example', '01534567890');
+INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('NileMart Warehouse', '$2a$10$fCrUtvcXJNXz86/7Kmhc0eAJamcJ.P2UFZ0vIANRdIOuEq91YSlDi', 'WAREHOUSE', 'ACTIVE', 'warehouse@nilemart.example', '01045678901');
+INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Ahmed Hassan', '$2a$10$fCrUtvcXJNXz86/7Kmhc0eAJamcJ.P2UFZ0vIANRdIOuEq91YSlDi', 'CUSTOMER', 'ACTIVE', 'ahmed.hassan@example.com', '01001234567');
+INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Mona Ali', '$2a$10$fCrUtvcXJNXz86/7Kmhc0eAJamcJ.P2UFZ0vIANRdIOuEq91YSlDi', 'CUSTOMER', 'ACTIVE', 'mona.ali@example.com', '01112345678');
+INSERT INTO users (name, hash_password, role, account_status, email, phone) VALUES ('Omar Khaled', '$2a$10$fCrUtvcXJNXz86/7Kmhc0eAJamcJ.P2UFZ0vIANRdIOuEq91YSlDi', 'CUSTOMER', 'BLOCKED', 'omar.khaled@example.com', '01223456789');
 
 -- ===================== addresses =====================
-INSERT INTO addresses (user_id) VALUES ((SELECT id FROM users WHERE email = 'ahmed.hassan@example.com'));
-INSERT INTO addresses (user_id) VALUES ((SELECT id FROM users WHERE email = 'ahmed.hassan@example.com'));
-INSERT INTO addresses (user_id) VALUES ((SELECT id FROM users WHERE email = 'mona.ali@example.com'));
-INSERT INTO addresses (user_id) VALUES ((SELECT id FROM users WHERE email = 'omar.khaled@example.com'));
+-- Ahmed lives in Cairo and has a second address in Giza, Mona is in Alexandria and Omar in Aswan.
+INSERT INTO addresses (user_id, label, recipient_name, recipient_phone, governorate, city, street, building, floor, apartment, notes, is_default)
+VALUES ((SELECT id FROM users WHERE email = 'ahmed.hassan@example.com'), 'Home', 'Ahmed Hassan', '01001234567', 'CAIRO', 'Nasr City', '12 Abbas El Akkad St', '12', '3', '7', 'Near the pharmacy', TRUE);
+INSERT INTO addresses (user_id, label, recipient_name, recipient_phone, governorate, city, street, building, floor, apartment, notes, is_default)
+VALUES ((SELECT id FROM users WHERE email = 'ahmed.hassan@example.com'), 'Work', 'Ahmed Hassan', '01001234567', 'GIZA', 'Dokki', '5 Mossadak St', '5', '8', NULL, NULL, FALSE);
+INSERT INTO addresses (user_id, label, recipient_name, recipient_phone, governorate, city, street, building, floor, apartment, notes, is_default)
+VALUES ((SELECT id FROM users WHERE email = 'mona.ali@example.com'), 'Home', 'Mona Ali', '01112345678', 'ALEXANDRIA', 'Smouha', '20 Victor Emmanuel St', '20', '2', '4', NULL, TRUE);
+INSERT INTO addresses (user_id, label, recipient_name, recipient_phone, governorate, city, street, building, floor, apartment, notes, is_default)
+VALUES ((SELECT id FROM users WHERE email = 'omar.khaled@example.com'), 'Home', 'Omar Khaled', '01223456789', 'ASWAN', 'Aswan', '3 Corniche El Nil', '3', NULL, NULL, 'Call before arriving', TRUE);
+
+-- ===================== shipping zones =====================
+INSERT INTO shipping_zones (code, display_name, fee, estimated_business_days, free_shipping_eligible) VALUES ('GREATER_CAIRO', 'Greater Cairo', 50.00, 2, TRUE);
+INSERT INTO shipping_zones (code, display_name, fee, estimated_business_days, free_shipping_eligible) VALUES ('ALEX_DELTA', 'Alexandria and Delta', 65.00, 3, TRUE);
+INSERT INTO shipping_zones (code, display_name, fee, estimated_business_days, free_shipping_eligible) VALUES ('CANAL', 'Canal', 70.00, 3, TRUE);
+INSERT INTO shipping_zones (code, display_name, fee, estimated_business_days, free_shipping_eligible) VALUES ('UPPER_EGYPT', 'Upper Egypt', 85.00, 5, TRUE);
+INSERT INTO shipping_zones (code, display_name, fee, estimated_business_days, free_shipping_eligible) VALUES ('REMOTE', 'Remote areas', 120.00, 7, FALSE);
 
 -- ===================== carts =====================
--- Ahmed and Mona have carts with items, Omar has an empty cart, the rest have no cart.
+-- Every customer has a cart (new customers get one when they register). Ahmed's and Mona's have items.
 INSERT INTO carts (user_id) VALUES ((SELECT id FROM users WHERE email = 'ahmed.hassan@example.com'));
 INSERT INTO carts (user_id) VALUES ((SELECT id FROM users WHERE email = 'mona.ali@example.com'));
 INSERT INTO carts (user_id) VALUES ((SELECT id FROM users WHERE email = 'omar.khaled@example.com'));
@@ -76,12 +185,12 @@ WHERE cu.email = 'ahmed.hassan@example.com' AND p.name = 'Coffee Maker';
 INSERT INTO cart_items (cart_id, product_id, quantity, added_at, line_total)
 SELECT ca.id, p.id, 3, SYSTIMESTAMP, p.price * 3
 FROM carts ca JOIN users cu ON cu.id = ca.user_id, products p
-WHERE cu.email = 'ahmed.hassan@example.com' AND p.name = 'Olive Oil 1 L';
+WHERE cu.email = 'ahmed.hassan@example.com' AND p.name = 'Argan Oil Shampoo';
 
 INSERT INTO cart_items (cart_id, product_id, quantity, added_at, line_total)
 SELECT ca.id, p.id, 1, SYSTIMESTAMP - INTERVAL '2' DAY, p.price * 1
 FROM carts ca JOIN users cu ON cu.id = ca.user_id, products p
-WHERE cu.email = 'mona.ali@example.com' AND p.name = 'Yoga Mat';
+WHERE cu.email = 'mona.ali@example.com' AND p.name = 'Running Shoes';
 
 INSERT INTO cart_items (cart_id, product_id, quantity, added_at, line_total)
 SELECT ca.id, p.id, 2, SYSTIMESTAMP, p.price * 2
